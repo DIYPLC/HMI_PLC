@@ -166,7 +166,7 @@ def __unit_test() -> None:
         print("[OK] Timer millisecond", timer1_ms, "Time scan millisecond", rtc.time_scan_millisecond)
         rtc()
         time.sleep(0.1) # second
-    #help(Task_millis)
+    #help(rtc)
     print("[OK] unit test stop", rtc.rtc_label)
     return
 
