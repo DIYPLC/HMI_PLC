@@ -6,31 +6,28 @@ import os
 
 
 def write_to_error_file(text: str = "text") -> None:
-    # Записываем ошибки в файл; если файл слишком большой — стираем его и пишем в чистый файл.
     file_name = "Error.txt"
     max_file_size_bytes = 4096
     text = str(str(text) + ' ' + time.strftime("%d-%b-%Y %H:%M:%S"))
-    try:  # Получить размер файла в байтах.
+    try:  # Get the file size in bytes.
         file_size_bytes = os.path.getsize(file_name)
-    except OSError:  # если нет такого файла, то размер его равен 0.
+    except BaseException:
         file_size_bytes = 0
-    # 'a' — дополнить текст в файл (или создать, если его нет);
-    # 'w' — перезаписать файл, если он превысил лимит размера.
     if file_size_bytes < max_file_size_bytes:
-        mode = 'a'  # Дописать текст в файл если нет создать.
+        mode = 'a'  # Append text to the file; create it if it does not exist.
     else:
-        mode = 'w'  # Записать в пустой файл.
+        mode = 'w'  # Write to an empty file.
     with open(file_name, mode, encoding='utf-8') as f:
         print(text)
         f.write(text + '\n')
 
 
-def _unit_test_():
+def __unit_test():
     write_to_error_file("Unit test for error file")
     return
 
 if __name__ == "__main__":
-    _unit_test_()
+    __unit_test()
     input("press any key for exit...")
 
 # @COPYLEFT ALL WRONGS RESERVED :)
