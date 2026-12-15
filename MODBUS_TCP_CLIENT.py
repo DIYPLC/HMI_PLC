@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 
 """
-Simple Modbus TCP client
-Modbus Master == TCP client
-Modbus function 3  read holding registers uint16
-Modbus function 16 write multiple holding registers uint16
-Modbus function 6  write single register
-Modbus function 4  read one input register
+Simple MODBUS TCP client
+MODBUS Master == TCP client
+MODBUS function 3  read holding registers uint16
+MODBUS function 16 write multiple holding registers uint16
+MODBUS function 6  write single register
+MODBUS function 4  read one input register
 Learn more at: http://www.modbus.org/
 """
 
@@ -16,77 +16,59 @@ import struct  # for MODBUS protocol
 import array  # for MODBUS protocol
 
 
-def modbus_tcp_client_read_holding_register_uint16(ip_address='127.0.0.1', tcp_port=502,
-                                                   modbus_address=1, register_address=0) -> int:
-    """ MODBUS TCP MASTER READ REGISTER FROM PLC """
+def modbus_tcp_client_read_holding_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1, register_address=0) -> int:
+    """ MODBUS TCP master read holding register uint16 from PLC """
     try:
-
-        client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        timeout_seconds = 1.0
-        client_socket.settimeout(timeout_seconds)
-        client_socket.connect((ip_address, tcp_port))
-        tx_transaction_id = 1
-        tx_protocol_id = 0
-        tx_message_length = 6
-        tx_modbus_address = modbus_address
-        tx_modbus_function = 3
-        tx_register_address = register_address
-        tx_register_count = 1
-        tx_adu = struct.pack(">HHHBBHH", tx_transaction_id, tx_protocol_id, tx_message_length,
-                             tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count)
-        client_socket.send(tx_adu)
-        rx_adu = client_socket.recv(1500)
-        (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function,
-         rx_byte_count, rx_register_value) = struct.unpack(">HHHBBBH", rx_adu)
-        client_socket.close()
-        del client_socket
-        return rx_register_value
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 1
+            tx_protocol_id = 0
+            tx_message_length = 6
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 3
+            tx_register_address = register_address
+            tx_register_count = 1
+            tx_adu = struct.pack(">HHHBBHH", tx_transaction_id, tx_protocol_id, tx_message_length, tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+            (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function, rx_byte_count, rx_register_value) = struct.unpack(">HHHBBBH", rx_adu)
+            return rx_register_value
     except BaseException as er_modbus_tcp_client_read_holding_register_uint16:
-        print("[ERROR] modbus_tcp_client_read_holding_register_uint16()",
-              er_modbus_tcp_client_read_holding_register_uint16)
-        client_socket.close()
-        del client_socket
+        print("[ERROR] modbus_tcp_client_read_holding_register_uint16()", er_modbus_tcp_client_read_holding_register_uint16)
         return 0
 
 
-def modbus_tcp_client_write_multiple_holding_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1,
-                                                             register_address=0, register_value=0) -> None:
-    """ MODBUS TCP MASTER WRITE REGISTER TO PLC """
+def modbus_tcp_client_write_multiple_holding_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1, register_address=0, register_value=0) -> None:
+    """ MODBUS TCP master write holding register uint16 to PLC """
     try:
-        client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        timeout_seconds = 1.0
-        client_socket.settimeout(timeout_seconds)
-        client_socket.connect((ip_address, tcp_port))
-        tx_transaction_id = 0
-        tx_protocol_id = 0
-        tx_message_length = 9
-        tx_modbus_address = modbus_address
-        tx_modbus_function = 16  # Write multiple holding registers
-        tx_register_address = int(register_address) & 0xFFFF  # Limit address
-        tx_register_count = 1
-        tx_byte_count = 2
-        tx_register_value = int(register_value) & 0xFFFF  # Limit value
-        tx_adu = struct.pack(">HHHBBHHBH", tx_transaction_id, tx_protocol_id, tx_message_length,
-                             tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count,
-                             tx_byte_count, tx_register_value)
-        client_socket.send(tx_adu)
-        rx_adu = client_socket.recv(1500)
-        (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function,
-         rx_register_address, rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
-        client_socket.close()
-        del client_socket
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 0
+            tx_protocol_id = 0
+            tx_message_length = 9
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 16  # Write multiple holding registers
+            tx_register_address = int(register_address) & 0xFFFF  # Limit address
+            tx_register_count = 1
+            tx_byte_count = 2
+            tx_register_value = int(register_value) & 0xFFFF  # Limit value
+            tx_adu = struct.pack(">HHHBBHHBH", tx_transaction_id, tx_protocol_id, tx_message_length, tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count, tx_byte_count, tx_register_value)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+        (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function, rx_register_address, rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
         return
     except BaseException as er_modbus_tcp_client_write_multiple_holding_register_uint16:
-        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_uint16()",
-              er_modbus_tcp_client_write_multiple_holding_register_uint16)
-        client_socket.close()
-        del client_socket
+        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_uint16()", er_modbus_tcp_client_write_multiple_holding_register_uint16)
     return
 
 
 def modbus_tcp_client_read_input_register_int16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1,
                                                 register_address=0) -> int:
-    """ MODBUS TCP MASTER READ REGISTER FROM PLC """
+    """ MODBUS TCP master read input register int16 from PLC """
     try:
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         timeout_seconds = 1.0
@@ -118,7 +100,7 @@ def modbus_tcp_client_read_input_register_int16(ip_address='127.0.0.1', tcp_port
 
 def modbus_tcp_client_read_input_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1,
                                                  register_address=0) -> int:
-    """ MODBUS TCP MASTER READ REGISTER FROM PLC """
+    """ MODBUS TCP master read input register uint16 from PLC """
     try:
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         timeout_seconds = 1.0
@@ -455,7 +437,7 @@ def two_uint16_to_float32(register_value1: int = 0, register_value2: int = 0) ->
     return float(tmp[0])
 
 
-def _unit_test_() -> None:
+def __unit_test() -> None:
     print("TEST 1")
     print("modbus_tcp_client_write_multiple_holding_register_uint16()")
     mw0 = 333
@@ -504,7 +486,7 @@ def _unit_test_() -> None:
 
 
 if __name__ == "__main__":
-    _unit_test_()
+    __unit_test()
 
 """
 
