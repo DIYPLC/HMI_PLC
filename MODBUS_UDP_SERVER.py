@@ -7,9 +7,8 @@ Learn more at: http://www.modbus.org/
 https://pyhub.ru/python-advanced/lecture-11-73-1034/
 """
 
-import socket  # FOR UDP SERVER
-import struct  # FOR MODBUS PROTOCOL
-import array  # FOR MODBUS PROTOCOL
+import socket, struct, array
+
 
 Register = array.array('H', [0] * 65536)  # holding Register
 
@@ -60,9 +59,17 @@ def modbus_server_fun_not_supported(rx_adu=b'') -> bytes:
     tx_modbus_address = rx_adu[6]
     tx_modbus_function = rx_adu[7] | 0b10000000
     tx_error_code = 1
-    tx_adu = struct.pack(">BBBBBBBBB", tx_transaction_id_hi, tx_transaction_id_lo, tx_protocol_id_hi,
-                         tx_protocol_id_lo, tx_message_length_hi, tx_message_length_lo, tx_modbus_address,
-                         tx_modbus_function, tx_error_code)
+    tx_adu = struct.pack(
+        ">BBBBBBBBB",
+        tx_transaction_id_hi,
+        tx_transaction_id_lo,
+        tx_protocol_id_hi,
+        tx_protocol_id_lo,
+        tx_message_length_hi,
+        tx_message_length_lo,
+        tx_modbus_address,
+        tx_modbus_function,
+        tx_error_code)
     return tx_adu
 
 
@@ -79,8 +86,14 @@ def modbus_server_fun_3(rx_adu=b'') -> bytes:
             tx_modbus_address = rx_modbus_address
             tx_modbus_function = rx_modbus_function
             tx_byte_count = rx_register_count * 2  # 1byte rx_register_count * 2
-            tx_adu = struct.pack(">HHHBBB", tx_transaction_id, tx_protocol_id, tx_message_length,
-                                 tx_modbus_address, tx_modbus_function, tx_byte_count)
+            tx_adu = struct.pack(
+                ">HHHBBB",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_byte_count)
             i_stop = modbus_limit(in1=rx_register_count, maximum=127, minimum=0)
             i = 0
             while i != i_stop:  # i=rx_register_count-1...0
@@ -117,8 +130,15 @@ def modbus_server_fun_16(rx_adu=b'') -> bytes:
         tx_modbus_function = rx_modbus_function
         tx_register_address = rx_register_address
         tx_register_count = rx_register_count
-        tx_adu = struct.pack(">HHHBBHH", tx_transaction_id, tx_protocol_id, tx_message_length,
-                             tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count)
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count)
         i_stop = modbus_limit(in1=rx_register_count, maximum=127, minimum=0)
         i = 0
         while i != i_stop:  # i=rx_register_count-1...0
@@ -150,7 +170,7 @@ def modbus_server_protocol(rx_adu=b'', modbus_address=1) -> bytes:
     return tx_adu
 
 
-def modbus_udp_server_start(ip_address="0.0.0.0", udp_port=502, modbus_address=1):
+def modbus_udp_server_start(ip_address="0.0.0.0", udp_port=50502, modbus_address=1):
     # https://pyhub.ru/python-advanced/lecture-11-73-1034/
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server_socket:
