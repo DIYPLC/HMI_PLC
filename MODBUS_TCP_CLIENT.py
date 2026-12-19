@@ -11,13 +11,18 @@ MODBUS function 4  read one input register
 Learn more at: http://www.modbus.org/
 """
 
-import socket  # for TCP client
-import struct  # for MODBUS protocol
-import array  # for MODBUS protocol
+import socket, struct, array
 
 
-def modbus_tcp_client_read_holding_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1, register_address=0) -> int:
-    """ MODBUS TCP master read holding register uint16 from PLC """
+# ----------------------------------------------------------------------------
+
+
+def modbus_tcp_client_read_holding_register_uint16(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0) -> int:
+    """ MODBUS TCP client read holding register uint16 from PLC """
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
             timeout_seconds = 1.0
@@ -30,18 +35,38 @@ def modbus_tcp_client_read_holding_register_uint16(ip_address='127.0.0.1', tcp_p
             tx_modbus_function = 3
             tx_register_address = register_address
             tx_register_count = 1
-            tx_adu = struct.pack(">HHHBBHH", tx_transaction_id, tx_protocol_id, tx_message_length, tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count)
+            tx_adu = struct.pack(
+                ">HHHBBHH",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count)
             client_socket.send(tx_adu)
             rx_adu = client_socket.recv(1500)
-            (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function, rx_byte_count, rx_register_value) = struct.unpack(">HHHBBBH", rx_adu)
-            return rx_register_value
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_byte_count,
+             rx_register_value) = struct.unpack(">HHHBBBH", rx_adu)
+            return int(rx_register_value)
     except BaseException as er_modbus_tcp_client_read_holding_register_uint16:
-        print("[ERROR] modbus_tcp_client_read_holding_register_uint16()", er_modbus_tcp_client_read_holding_register_uint16)
-        return 0
+        print("[ERROR] modbus_tcp_client_read_holding_register_uint16()",
+              er_modbus_tcp_client_read_holding_register_uint16)
+        return int(0)
 
 
-def modbus_tcp_client_write_multiple_holding_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1, register_address=0, register_value=0) -> None:
-    """ MODBUS TCP master write holding register uint16 to PLC """
+def modbus_tcp_client_write_multiple_holding_register_uint16(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0,
+        register_value=0) -> None:
+    """ MODBUS TCP client write holding register uint16 to PLC """
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
             timeout_seconds = 1.0
@@ -56,19 +81,545 @@ def modbus_tcp_client_write_multiple_holding_register_uint16(ip_address='127.0.0
             tx_register_count = 1
             tx_byte_count = 2
             tx_register_value = int(register_value) & 0xFFFF  # Limit value
-            tx_adu = struct.pack(">HHHBBHHBH", tx_transaction_id, tx_protocol_id, tx_message_length, tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count, tx_byte_count, tx_register_value)
+            tx_adu = struct.pack(
+                ">HHHBBHHBH",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count,
+                tx_byte_count,
+                tx_register_value)
             client_socket.send(tx_adu)
             rx_adu = client_socket.recv(1500)
-        (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function, rx_register_address, rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
         return
     except BaseException as er_modbus_tcp_client_write_multiple_holding_register_uint16:
-        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_uint16()", er_modbus_tcp_client_write_multiple_holding_register_uint16)
+        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_uint16()",
+              er_modbus_tcp_client_write_multiple_holding_register_uint16)
     return
 
 
-def modbus_tcp_client_read_input_register_int16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1,
-                                                register_address=0) -> int:
-    """ MODBUS TCP master read input register int16 from PLC """
+# ----------------------------------------------------------------------------
+
+
+def modbus_tcp_client_read_holding_register_int16(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0) -> int:
+    """ MODBUS TCP client read holding register int16 from PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 1
+            tx_protocol_id = 0
+            tx_message_length = 6
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 3
+            tx_register_address = register_address
+            tx_register_count = 1
+            tx_adu = struct.pack(
+                ">HHHBBHH",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_byte_count,
+             rx_register_value) = struct.unpack(">HHHBBBh", rx_adu)
+            return int(rx_register_value)
+    except BaseException as er_modbus_tcp_client_read_holding_register_int16:
+        print("[ERROR] modbus_tcp_client_read_holding_register_int16()",
+              er_modbus_tcp_client_read_holding_register_int16)
+        return int(0)
+
+
+def modbus_tcp_client_write_multiple_holding_register_int16(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0,
+        register_value=0) -> None:
+    """ MODBUS TCP client write holding register int16 to PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 0
+            tx_protocol_id = 0
+            tx_message_length = 9
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 16  # Write multiple holding registers
+            tx_register_address = int(register_address) & 0xFFFF  # Limit address
+            tx_register_count = 1
+            tx_byte_count = 2
+            tx_register_value = int(register_value)
+            tx_adu = struct.pack(
+                ">HHHBBHHBh",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count,
+                tx_byte_count,
+                tx_register_value)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+        return
+    except BaseException as er_modbus_tcp_client_write_multiple_holding_register_int16:
+        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_int16()",
+              er_modbus_tcp_client_write_multiple_holding_register_int16)
+    return
+
+
+# ----------------------------------------------------------------------------
+
+
+def modbus_tcp_client_read_holding_register_uint32(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0) -> int:
+    """ MODBUS TCP client read holding register uint32 from PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 1
+            tx_protocol_id = 0
+            tx_message_length = 6
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 3
+            tx_register_address = register_address
+            tx_register_count = 2
+            tx_adu = struct.pack(
+                ">HHHBBHH",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_byte_count,
+             rx_register_value) = struct.unpack(">HHHBBBI", rx_adu)
+            # Change lo and hi 16 bit register values option.
+            rx_register_value = ((rx_register_value & 0xFFFF) << 16) | (rx_register_value >> 16)
+            return int(rx_register_value)
+    except BaseException as er_modbus_tcp_client_read_holding_register_uint32:
+        print("[ERROR] modbus_tcp_client_read_holding_register_uint32()",
+              er_modbus_tcp_client_read_holding_register_uint32)
+        return int(0)
+
+
+def modbus_tcp_client_write_multiple_holding_register_uint32(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0,
+        register_value=0) -> None:
+    """ MODBUS TCP client write holding register uint32 to PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 0
+            tx_protocol_id = 0
+            tx_message_length = 11
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 16  # Write multiple holding registers
+            tx_register_address = int(register_address) & 0xFFFF  # Limit address
+            tx_register_count = 2
+            tx_byte_count = 4
+            tx_register_value = int(register_value) & 0xFFFFFFFF  # Limit value
+            # Change lo and hi 16 bit register values option.
+            tx_register_value = ((tx_register_value & 0xFFFF) << 16) | (tx_register_value >> 16)
+            tx_adu = struct.pack(
+                ">HHHBBHHBI",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count,
+                tx_byte_count,
+                tx_register_value)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+        return
+    except BaseException as er_modbus_tcp_client_write_multiple_holding_register_uint32:
+        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_uint32()",
+              er_modbus_tcp_client_write_multiple_holding_register_uint32)
+    return
+
+
+# ----------------------------------------------------------------------------
+
+
+def modbus_tcp_client_read_holding_register_int32(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0) -> int:
+    """ MODBUS TCP client read holding register int32 from PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 1
+            tx_protocol_id = 0
+            tx_message_length = 6
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 3
+            tx_register_address = register_address
+            tx_register_count = 2
+            tx_adu = struct.pack(
+                ">HHHBBHH",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_byte_count,
+             rx_register_value) = struct.unpack(">HHHBBBI", rx_adu)
+            # Change lo and hi 16 bit register values option.
+            rx_register_value = ((rx_register_value & 0xFFFF) << 16) | (rx_register_value >> 16)
+            # uint32 to int32
+            (rx_register_value,) = struct.unpack(">i", struct.pack(">I", rx_register_value))
+            return int(rx_register_value)
+    except BaseException as er_modbus_tcp_client_read_holding_register_int32:
+        print("[ERROR] modbus_tcp_client_read_holding_register_int32()",
+              er_modbus_tcp_client_read_holding_register_int32)
+        return int(0)
+
+
+def modbus_tcp_client_write_multiple_holding_register_int32(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0,
+        register_value=0) -> None:
+    """ MODBUS TCP client write holding register int32 to PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 0
+            tx_protocol_id = 0
+            tx_message_length = 11
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 16  # Write multiple holding registers
+            tx_register_address = int(register_address) & 0xFFFF  # Limit address
+            tx_register_count = 2
+            tx_byte_count = 4
+            # int32 to uint32
+            (tx_register_value,) = struct.unpack(">I", struct.pack(">i", register_value))
+            # Change lo and hi 16 bit register values option.
+            tx_register_value = ((tx_register_value & 0xFFFF) << 16) | (tx_register_value >> 16)
+            tx_adu = struct.pack(
+                ">HHHBBHHBI",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count,
+                tx_byte_count,
+                tx_register_value)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+        return
+    except BaseException as er_modbus_tcp_client_write_multiple_holding_register_int32:
+        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_int32()",
+              er_modbus_tcp_client_write_multiple_holding_register_int32)
+    return
+
+
+# ----------------------------------------------------------------------------
+
+
+def modbus_tcp_client_read_holding_register_float32(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0) -> float:
+    """ MODBUS TCP client read holding register float32 from PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 1
+            tx_protocol_id = 0
+            tx_message_length = 6
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 3
+            tx_register_address = register_address
+            tx_register_count = 2
+            tx_adu = struct.pack(
+                ">HHHBBHH",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_byte_count,
+             rx_register_value) = struct.unpack(">HHHBBBI", rx_adu)
+            # Change lo and hi 16 bit register values option.
+            rx_register_value = ((rx_register_value & 0xFFFF) << 16) | (rx_register_value >> 16)
+            # uint32 to float32
+            (rx_register_value,) = struct.unpack(">f", struct.pack(">I", rx_register_value))
+            return float(rx_register_value)
+    except BaseException as er_modbus_tcp_client_read_holding_registers_float32:
+        print("[ERROR] modbus_tcp_client_read_holding_registers_float32()",
+              er_modbus_tcp_client_read_holding_registers_float32)
+        return float(0.0)
+
+
+def modbus_tcp_client_write_multiple_holding_register_float32(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0,
+        register_value=0.0) -> None:
+    """ MODBUS TCP client write holding register float32 to PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 0
+            tx_protocol_id = 0
+            tx_message_length = 11
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 16  # Write multiple holding registers
+            tx_register_address = int(register_address) & 0xFFFF  # Limit address
+            tx_register_count = 2
+            tx_byte_count = 4
+            # float32 to uint32
+            (tx_register_value,) = struct.unpack(">I", struct.pack(">f", float(register_value)))
+            # Change lo and hi 16 bit register values option.
+            tx_register_value = ((tx_register_value & 0xFFFF) << 16) | (tx_register_value >> 16)
+            tx_adu = struct.pack(
+                ">HHHBBHHBI",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count,
+                tx_byte_count,
+                tx_register_value)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+        return
+    except BaseException as er_modbus_tcp_client_write_multiple_holding_register_float32:
+        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_float32()",
+              er_modbus_tcp_client_write_multiple_holding_register_float32)
+    return
+
+
+# ----------------------------------------------------------------------------
+
+
+def modbus_tcp_client_read_holding_register_float64(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0) -> float:
+    """ MODBUS TCP client read holding register float64 from PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 1
+            tx_protocol_id = 0
+            tx_message_length = 6
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 3
+            tx_register_address = register_address
+            tx_register_count = 4
+            tx_adu = struct.pack(
+                ">HHHBBHH",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_byte_count,
+             rx_register_value) = struct.unpack(">HHHBBBQ", rx_adu)
+            # Change lo and hi 16 bit register values option.
+            rx_register_value = (
+                ((rx_register_value & 0xFFFF) << 48)
+                | (((rx_register_value >> 16) & 0xFFFF) << 32)
+                | (((rx_register_value >> 32) & 0xFFFF) << 16)
+                | ((rx_register_value >> 48) & 0xFFFF))
+            # uint64 to float64
+            (rx_register_value,) = struct.unpack(">d", struct.pack(">Q", rx_register_value))
+            return float(rx_register_value)
+    except BaseException as er_modbus_tcp_client_read_holding_register_float64:
+        print("[ERROR] modbus_tcp_client_read_holding_register_float64()",
+              er_modbus_tcp_client_read_holding_register_float64)
+        return float(0)
+
+
+def modbus_tcp_client_write_multiple_holding_register_float64(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0,
+        register_value=0.0) -> None:
+    """ MODBUS TCP client write holding register float64 to PLC """
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client_socket:
+            timeout_seconds = 1.0
+            client_socket.settimeout(timeout_seconds)
+            client_socket.connect((ip_address, tcp_port))
+            tx_transaction_id = 0
+            tx_protocol_id = 0
+            tx_message_length = 15
+            tx_modbus_address = modbus_address
+            tx_modbus_function = 16  # Write multiple holding registers
+            tx_register_address = int(register_address) & 0xFFFF  # Limit address
+            tx_register_count = 4
+            tx_byte_count = 8
+            tx_register_value = float(register_value)
+            # float64 to uint64
+            (tx_register_value,) = struct.unpack(">Q", struct.pack(">d", float(register_value)))
+            # Change lo and hi 16 bit register values option.
+            tx_register_value = (
+                ((tx_register_value & 0xFFFF) << 48)
+                | (((tx_register_value >> 16) & 0xFFFF) << 32)
+                | (((tx_register_value >> 32) & 0xFFFF) << 16)
+                | ((tx_register_value >> 48) & 0xFFFF))
+            tx_adu = struct.pack(
+                ">HHHBBHHBQ",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_register_address,
+                tx_register_count,
+                tx_byte_count,
+                tx_register_value)
+            client_socket.send(tx_adu)
+            rx_adu = client_socket.recv(1500)
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+        return
+    except BaseException as er_modbus_tcp_client_write_multiple_holding_register_float64:
+        print("[ERROR] modbus_tcp_client_write_multiple_holding_register_float64()",
+              er_modbus_tcp_client_write_multiple_holding_register_float64)
+    return
+
+
+# ----------------------------------------------------------------------------
+
+def modbus_tcp_client_read_input_register_int16(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0) -> int:
+    """ MODBUS TCP client read input register int16 from PLC """
     try:
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         timeout_seconds = 1.0
@@ -81,11 +632,23 @@ def modbus_tcp_client_read_input_register_int16(ip_address='127.0.0.1', tcp_port
         tx_modbus_function = 4  # read_input_register
         tx_register_address = register_address
         tx_register_count = 1
-        tx_adu = struct.pack(">HHHBBHH", tx_transaction_id, tx_protocol_id, tx_message_length,
-                             tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count)
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count)
         client_socket.send(tx_adu)
         rx_adu = client_socket.recv(1500)
-        (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function, rx_byte_count,
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_byte_count,
          rx_register_value) = struct.unpack(">HHHBBBh", rx_adu)
         client_socket.close()
         del client_socket
@@ -98,9 +661,12 @@ def modbus_tcp_client_read_input_register_int16(ip_address='127.0.0.1', tcp_port
         return 0
 
 
-def modbus_tcp_client_read_input_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1,
-                                                 register_address=0) -> int:
-    """ MODBUS TCP master read input register uint16 from PLC """
+def modbus_tcp_client_read_input_register_uint16(
+        ip_address='127.0.0.1',
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0) -> int:
+    """ MODBUS TCP client read input register uint16 from PLC """
     try:
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         timeout_seconds = 1.0
@@ -113,11 +679,23 @@ def modbus_tcp_client_read_input_register_uint16(ip_address='127.0.0.1', tcp_por
         tx_modbus_function = 4  # read_input_register
         tx_register_address = register_address
         tx_register_count = 1
-        tx_adu = struct.pack(">HHHBBHH", tx_transaction_id, tx_protocol_id, tx_message_length,
-                             tx_modbus_address, tx_modbus_function, tx_register_address, tx_register_count)
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count)
         client_socket.send(tx_adu)
         rx_adu = client_socket.recv(1500)
-        (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function, rx_byte_count,
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_byte_count,
          rx_register_value) = struct.unpack(">HHHBBBH", rx_adu)
         client_socket.close()
         del client_socket
@@ -130,7 +708,10 @@ def modbus_tcp_client_read_input_register_uint16(ip_address='127.0.0.1', tcp_por
         return 0
 
 
-class ModbusTcpMaster(object):
+# ----------------------------------------------------------------------------
+
+
+class ModbusTcpClient(object):
 
     def __init__(self) -> None:
         self.MW = array.array('H', [0] * 65536)  # MW[0]...MW[65535] uint16
@@ -168,14 +749,15 @@ class ModbusTcpMaster(object):
         tx_modbus_function = 3  # Read holding registers
         tx_register_address = register_address
         tx_register_count = 1
-        tx_adu = struct.pack(">HHHBBHH",
-                             tx_transaction_id,
-                             tx_protocol_id,
-                             tx_message_length,
-                             tx_modbus_address,
-                             tx_modbus_function,
-                             tx_register_address,
-                             tx_register_count)
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count)
         self.client_socket.send(tx_adu)
         rx_adu = self.client_socket.recv(1500)  # 1500 = Ethernet MTU size
         error = (len(rx_adu) != 11)  # 11 byte OK
@@ -217,14 +799,15 @@ class ModbusTcpMaster(object):
         tx_modbus_function = 3  # Read holding registers
         tx_register_address = register_address
         tx_register_count = 2
-        tx_adu = struct.pack(">HHHBBHH",
-                             tx_transaction_id,
-                             tx_protocol_id,
-                             tx_message_length,
-                             tx_modbus_address,
-                             tx_modbus_function,
-                             tx_register_address,
-                             tx_register_count)
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count)
         self.client_socket.send(tx_adu)
         rx_adu = self.client_socket.recv(1500)  # 1500 = Ethernet MTU size
         error = (len(rx_adu) != 13)  # 13 byte OK
@@ -270,16 +853,17 @@ class ModbusTcpMaster(object):
         tx_register_count = 1
         tx_byte_count = 2
         tx_register_value = register_value
-        tx_adu = struct.pack(">HHHBBHHBH",
-                             tx_transaction_id,
-                             tx_protocol_id,
-                             tx_message_length,
-                             tx_modbus_address,
-                             tx_modbus_function,
-                             tx_register_address,
-                             tx_register_count,
-                             tx_byte_count,
-                             tx_register_value)
+        tx_adu = struct.pack(
+            ">HHHBBHHBH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count,
+            tx_byte_count,
+            tx_register_value)
         self.client_socket.send(tx_adu)
         rx_adu = self.client_socket.recv(1500)  # 1500 Ethernet MTU size
         error = (len(rx_adu) != 12)  # 12 byte OK
@@ -320,19 +904,20 @@ class ModbusTcpMaster(object):
         tx_register_count = 2
         tx_byte_count = 4
         tx_register_value = register_value
-        (tx_register_value2, tx_register_value1) = struct.unpack(">HH",
-                                                                 struct.pack(">f", register_value))
-        tx_adu = struct.pack(">HHHBBHHBHH",
-                             tx_transaction_id,
-                             tx_protocol_id,
-                             tx_message_length,
-                             tx_modbus_address,
-                             tx_modbus_function,
-                             tx_register_address,
-                             tx_register_count,
-                             tx_byte_count,
-                             tx_register_value1,
-                             tx_register_value2)
+        (tx_register_value2, tx_register_value1) = struct.unpack(
+            ">HH", struct.pack(">f", register_value))
+        tx_adu = struct.pack(
+            ">HHHBBHHBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count,
+            tx_byte_count,
+            tx_register_value1,
+            tx_register_value2)
         self.client_socket.send(tx_adu)
         rx_adu = self.client_socket.recv(1500)  # 1500 Ethernet MTU size
         error = (len(rx_adu) != 12)  # 12 byte OK
@@ -438,51 +1023,41 @@ def two_uint16_to_float32(register_value1: int = 0, register_value2: int = 0) ->
 
 
 def __unit_test() -> None:
-    print("TEST 1")
-    print("modbus_tcp_client_write_multiple_holding_register_uint16()")
+    IP_ADR = '127.0.0.1'
+    # --- TEST 1 ---
     mw0 = 333
-    modbus_tcp_client_write_multiple_holding_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1,
-                                                             register_address=0, register_value=mw0)
-    print("send mw0 = ", mw0)
-    print("modbus_tcp_client_read_holding_register_uint16()")
-    mw0 = modbus_tcp_client_read_holding_register_uint16(ip_address='127.0.0.1', tcp_port=502, modbus_address=1,
-                                                         register_address=0)
-    print("receive mw0 = ", mw0)
+    modbus_tcp_client_write_multiple_holding_register_uint16(
+        ip_address=IP_ADR,
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0,
+        register_value=mw0)
+    print("[OK] write mw0 = ", mw0, "modbus_tcp_client_write_multiple_holding_register_uint16()")
+    mw0 = modbus_tcp_client_read_holding_register_uint16(
+        ip_address=IP_ADR,
+        tcp_port=502,
+        modbus_address=1,
+        register_address=0)
+    print("[OK] read  mw0 = ", mw0, "modbus_tcp_client_read_holding_register_uint16()")
     try:
-        print("TEST 2")
-        plc1 = ModbusTcpMaster()
-        plc1.start_tcp_client(ip_address='127.0.0.1')
+        # --- TEST 2 ---
+        plc1 = ModbusTcpClient()
+        plc1.start_tcp_client(ip_address=IP_ADR)
         mw1 = 777
-        print("ModbusTcpMaster.write_multiple_holding_register_uint16()")
         plc1.write_multiple_holding_register_uint16(register_address=1, register_value=mw1)
-        print("send mw1 =", mw1)
-        print("ModbusTcpMaster.read_holding_register_uint16()")
+        print("[OK] write mw1 =", mw1, "ModbusTcpMaster.write_multiple_holding_register_uint16()")
         mw1 = plc1.read_holding_register_uint16(register_address=1)
-        print("receive mw1 =", mw1)
-        print("TEST 3")
+        print("[OK] read  mw1 =", mw1, "ModbusTcpMaster.read_holding_register_uint16()")
+        # --- TEST 3 ---
         mw2mw3 = -555.0
-        print("ModbusTcpMaster.write_multiple_holding_register_float32()")
         plc1.write_multiple_holding_register_float32(register_address=2, register_value=mw2mw3)
-        print("send mw2mw3 =", mw2mw3)
-        print("ModbusTcpMaster.read_holding_register_float32()")
+        print("[OK] write mw2mw3 =", mw2mw3, "ModbusTcpMaster.write_multiple_holding_register_float32()")
         mw2mw3 = plc1.read_holding_register_float32(register_address=2)
-        print("receive mw2mw3 =", mw2mw3)
-        print("TEST 4")
-        print("ModbusTcpMaster.write_single_register()")
-        mw4 = 1234
-        mw5 = 4321
-        print("send mw4 =", mw4)
-        print("send mw5 =", mw5)
-        print("ModbusTcpMaster.write_multiple_holding_register_uint16()")
-        plc1.write_multiple_holding_register_uint16(register_address=4, register_value=mw4)
-        plc1.write_multiple_holding_register_uint16(register_address=5, register_value=mw5)
-        plc1.read_holding_registers(register_address=4, register_count=2)
-        print("receive mw4 =", plc1.MW[4])
-        print("receive mw5 =", plc1.MW[5])
+        print("[OK] read  mw2mw3 =", mw2mw3, "ModbusTcpMaster.read_holding_register_float32()")
         del plc1
     except BaseException as error:
         print("[ERROR] ModbusTcpMaster()", error)
-    input("press any key for exit...")
+    input("[OK] press any key for exit...")
 
 
 if __name__ == "__main__":
@@ -498,7 +1073,7 @@ Hardware old:
 | +---------------------------------+ |
 | | TCP client                      | |
 | | +-----------------------------+ | |
-| | | Modbus Master               | | |
+| | | MODBUS Master               | | |
 | | | +-------------------------+ | | |
 | | | | Read holding registers  | | | |
 | | | | Write holding registers | | | |
@@ -525,7 +1100,7 @@ Hardware old:
 +---+---------------------------+
 | PLC (old)                     |
 | +---------------------------+ |
-| | Modbus Slave address 1    | |
+| | MODBUS Slave address 1    | |
 | | +-----------------------+ | |
 | | | Holding registers     | | |
 | | | Data type uint16      | | |
@@ -540,7 +1115,7 @@ Hardware new:
 | +---------------------------------+ |
 | | TCP client                      | |
 | | +-----------------------------+ | |
-| | | Modbus Master               | | |
+| | | MODBUS Master               | | |
 | | | +-------------------------+ | | |
 | | | | Read holding registers  | | | |
 | | | | Write holding registers | | | |
@@ -560,7 +1135,7 @@ Hardware new:
 | | IP address = 162.168.13.128   | |
 | | TCP port = 502                | |
 | | +---------------------------+ | |
-| | | Modbus Slave address 1    | | |
+| | | MODBUS Slave address 1    | | |
 | | | +-----------------------+ | | |
 | | | | Holding registers     | | | |
 | | | | Data type uint16      | | | |
@@ -583,8 +1158,8 @@ HMI: 00 01 00 00 00 06 01 03 00 02 00 01 (Transmit byte HEX)
       |  |  |  |  |  |  |  |  |  |  +----MODBUS TCP PDU Register count high byte
       |  |  |  |  |  |  |  |  |  +-------MODBUS TCP PDU Register start address low byte
       |  |  |  |  |  |  |  |  +----------MODBUS TCP PDU Register start address high byte
-      |  |  |  |  |  |  |  +-------------MODBUS TCP PDU Modbus function code
-      |  |  |  |  |  |  +----------------MODBUS TCP MBAP Modbus slave address
+      |  |  |  |  |  |  |  +-------------MODBUS TCP PDU MODBUS function code
+      |  |  |  |  |  |  +----------------MODBUS TCP MBAP MODBUS slave address
       |  |  |  |  |  +-------------------MODBUS TCP MBAP Message length low byte (after this)
       |  |  |  |  +----------------------MODBUS TCP MBAP Message length high byte
       |  |  |  +-------------------------MODBUS TCP MBAP Protocol Identifier low byte (constant)
@@ -600,8 +1175,8 @@ PLC: 00 01 00 00 00 05 01 03 02 00 FF (Receive  byte HEX)
       |  |  |  |  |  |  |  |  |  |  +-MODBUS TCP PDU Register value low byte
       |  |  |  |  |  |  |  |  |  +----MODBUS TCP PDU Register value high byte
       |  |  |  |  |  |  |  |  +-------MODBUS TCP PDU Byte count (after this)
-      |  |  |  |  |  |  |  +----------MODBUS TCP PDU Modbus function code
-      |  |  |  |  |  |  +-------------MODBUS TCP MBAP Modbus slave address
+      |  |  |  |  |  |  |  +----------MODBUS TCP PDU MODBUS function code
+      |  |  |  |  |  |  +-------------MODBUS TCP MBAP MODBUS slave address
       |  |  |  |  |  +----------------MODBUS TCP MBAP Message length low byte (after this)
       |  |  |  |  +-------------------MODBUS TCP MBAP Message length high byte
       |  |  |  +----------------------MODBUS TCP MBAP Protocol Identifier low byte (constant)
@@ -625,8 +1200,8 @@ HMI: 00 01 00 00 00 09 01 10 00 02 00 01 02 00 FF (Transmit byte HEX)
       |  |  |  |  |  |  |  |  |  |  +-------------MODBUS TCP PDU Register count high byte
       |  |  |  |  |  |  |  |  |  +----------------MODBUS TCP PDU Register start address low byte
       |  |  |  |  |  |  |  |  +-------------------MODBUS TCP PDU Register start address high byte
-      |  |  |  |  |  |  |  +----------------------MODBUS TCP PDU Modbus function code
-      |  |  |  |  |  |  +-------------------------MODBUS TCP MBAP Modbus slave address
+      |  |  |  |  |  |  |  +----------------------MODBUS TCP PDU MODBUS function code
+      |  |  |  |  |  |  +-------------------------MODBUS TCP MBAP MODBUS slave address
       |  |  |  |  |  +----------------------------MODBUS TCP MBAP Message length low byte (after this)
       |  |  |  |  +-------------------------------MODBUS TCP MBAP Message length high byte
       |  |  |  +----------------------------------MODBUS TCP MBAP Protocol Identifier low byte (constant)
@@ -643,8 +1218,8 @@ PLC: 00 01 00 00 00 06 01 10 00 02 00 01 (Receive  byte HEX)
       |  |  |  |  |  |  |  |  |  |  +----MODBUS TCP PDU Register count high byte
       |  |  |  |  |  |  |  |  |  +-------MODBUS TCP PDU Register start address low byte
       |  |  |  |  |  |  |  |  +----------MODBUS TCP PDU Register start address high byte
-      |  |  |  |  |  |  |  +-------------MODBUS TCP PDU Modbus function code
-      |  |  |  |  |  |  +----------------MODBUS TCP MBAP Modbus slave address
+      |  |  |  |  |  |  |  +-------------MODBUS TCP PDU MODBUS function code
+      |  |  |  |  |  |  +----------------MODBUS TCP MBAP MODBUS slave address
       |  |  |  |  |  +-------------------MODBUS TCP MBAP Message length low byte (after this)
       |  |  |  |  +----------------------MODBUS TCP MBAP Message length high byte
       |  |  |  +-------------------------MODBUS TCP MBAP Protocol Identifier low byte (constant)
