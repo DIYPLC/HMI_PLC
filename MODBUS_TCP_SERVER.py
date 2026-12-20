@@ -4,8 +4,10 @@
 """
 Simple Modbus TCP server
 Modbus Slave == TCP server
-Modbus function 3  read holding registers uint16
-Modbus function 16 write multiple holding registers uint16
+MODBUS function 3  read holding registers uint16
+MODBUS function 16 write multiple holding registers uint16
+MODBUS function 6  write single register
+MODBUS function 4  read one input register
 Learn more at: http://www.modbus.org/
 http://www.binarytides.com/python-socket-server-code-example/
 """
