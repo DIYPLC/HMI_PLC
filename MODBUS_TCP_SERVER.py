@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 
 """
-Simple Modbus TCP server
-Modbus Slave == TCP server
+Simple MODBUS TCP server
+MODBUS Slave == TCP server
 MODBUS function 3  read holding registers uint16
 MODBUS function 16 write multiple holding registers uint16
 MODBUS function 6  write single register
