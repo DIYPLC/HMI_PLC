@@ -10,54 +10,63 @@ Learn more at: http://www.modbus.org/
 http://www.binarytides.com/python-socket-server-code-example/
 """
 
-import socket  # for TCP server
-import select  # for TCP server
-import struct  # for MODBUS protocol
-import array  # for MODBUS protocol
+import socket, select, struct, array
 
-Register = array.array('H', [0] * 65536)  # holding Register
-
+HoldingRegister = array.array('H', [0] * 65536)
+InputRegister = array.array('H', [0] * 65536)
 
 def debug_test_init_registers() -> None:
     """ Test init registers value """
     for i in range(65536):  # i = 0...65536-1
-        Register[i] = i
+        HoldingRegister[i] = i
+        InputRegister[i] = i
     return
 
 
 def limit(in1: int = 0, maximum: int = 65535, minimum: int = 0) -> int:
     """ Limit to a safe value """
-    _in = int(in1)
-    _out = int(0)
-    if _in >= maximum:
-        _out = maximum
+    __in = int(in1)
+    __out = int(0)
+    if __in >= maximum:
+        __out = maximum
     else:
-        if _in <= minimum:
-            _out = minimum
+        if __in <= minimum:
+            __out = minimum
         else:
-            _out = _in
-    return _out
+            __out = __in
+    return __out
 
 
-def read_register(register_address=0):
-    """ Safe reading from an array """
+def read_holding_register(register_address=0) -> int:
+    """ Safe reading from array """
     address = limit(in1=register_address, maximum=65535, minimum=0)
-    return Register[address]
+    return HoldingRegister[address]
 
+def read_input_register(register_address=0) -> int:
+    """ Safe reading from array """
+    address = limit(in1=register_address, maximum=65535, minimum=0)
+    return InputRegister[address]
 
-def write_register(register_address=0, register_value=0):
-    """ Safe writing to an array """
+def write_holding_register(register_address=0, register_value=0):
+    """ Safe writing to array """
     address = limit(in1=register_address, maximum=65535, minimum=0)
     value = limit(in1=register_value, maximum=65535, minimum=0)
-    Register[address] = value
+    HoldingRegister[address] = value
     return
 
+def write_input_register(register_address=0, register_value=0):
+    """ Safe writing to array """
+    address = limit(in1=register_address, maximum=65535, minimum=0)
+    value = limit(in1=register_value, maximum=65535, minimum=0)
+    InputRegister[address] = value
+    return
 
 def two_uint8_to_uint16(uint8_hi=0, uint8_lo=0) -> int:
-    _uint8_hi = (int(uint8_hi) & 0xFF) << 8
-    _uint8_lo = int(uint8_lo) & 0xFF
-    _res = (_uint8_hi | _uint8_lo) & 0xFFFF
-    return int(_res)
+    __uint8_hi = (int(uint8_hi) & 0xFF) << 8 # TODO
+    __uint8_lo = int(uint8_lo) & 0xFF
+    #(__res,) = struct.unpack(">H", struct.pack(">BB", uint8_hi, uint8_lo)) # TODO
+    __res = (__uint8_hi | __uint8_lo) & 0xFFFF # TODO
+    return int(__res)
 
 
 def error_function_not_supported(rx_adu=b'') -> bytes:
@@ -71,9 +80,17 @@ def error_function_not_supported(rx_adu=b'') -> bytes:
     tx_modbus_address = rx_adu[6]
     tx_modbus_function = rx_adu[7] | 0b10000000
     tx_error_code = 1
-    tx_adu = struct.pack(">BBBBBBBBB", tx_transaction_id_hi, tx_transaction_id_lo, tx_protocol_id_hi,
-                         tx_protocol_id_lo, tx_message_length_hi, tx_message_length_lo, tx_modbus_address,
-                         tx_modbus_function, tx_error_code)
+    tx_adu = struct.pack(
+        ">BBBBBBBBB",
+        tx_transaction_id_hi,
+        tx_transaction_id_lo,
+        tx_protocol_id_hi,
+        tx_protocol_id_lo,
+        tx_message_length_hi,
+        tx_message_length_lo,
+        tx_modbus_address,
+        tx_modbus_function,
+        tx_error_code)
     return tx_adu
 
 
@@ -81,8 +98,13 @@ def modbus_tcp_server_fun_3(rx_adu=b'') -> bytes:
     """ Read holding registers """
     len_rx = len(rx_adu)
     if len_rx == 12:  # CONST Len for uint16
-        (rx_transaction_id, rx_protocol_id, rx_message_length, rx_modbus_address, rx_modbus_function,
-         rx_register_address, rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
         if rx_register_count <= 127:  # limit size
             tx_transaction_id = rx_transaction_id
             tx_protocol_id = rx_protocol_id
@@ -90,13 +112,19 @@ def modbus_tcp_server_fun_3(rx_adu=b'') -> bytes:
             tx_modbus_address = rx_modbus_address
             tx_modbus_function = rx_modbus_function
             tx_byte_count = rx_register_count * 2  # 1byte rx_register_count * 2
-            tx_adu = struct.pack(">HHHBBB", tx_transaction_id, tx_protocol_id, tx_message_length,
-                                 tx_modbus_address, tx_modbus_function, tx_byte_count)
+            tx_adu = struct.pack(
+                ">HHHBBB",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_byte_count)
             i_stop = limit(in1=rx_register_count, maximum=127, minimum=0)
             i = 0
             while i != i_stop:  # i=rx_register_count-1...0
                 address = rx_register_address + i
-                value = read_register(register_address=address)
+                value = read_holding_register(register_address=address)
                 tx_adu = tx_adu + struct.pack(">H", value)
                 i = i + 1
         else:
@@ -128,17 +156,100 @@ def modbus_tcp_server_fun_16(rx_adu=b'') -> bytes:
         tx_modbus_function = rx_modbus_function
         tx_register_address = rx_register_address
         tx_register_count = rx_register_count
-        tx_adu = struct.pack(">HHHBBHH", tx_transaction_id, tx_protocol_id, tx_message_length, tx_modbus_address,
-                             tx_modbus_function, tx_register_address, tx_register_count)
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count)
         i_stop = limit(in1=rx_register_count, maximum=127, minimum=0)
         i = 0
         while i != i_stop:  # i=rx_register_count-1...0
             address = rx_register_address + i
             value = two_uint8_to_uint16(uint8_hi=rx_adu[13 + i * 2], uint8_lo=rx_adu[14 + i * 2])
-            write_register(register_address=address, register_value=value)
+            write_holding_register(register_address=address, register_value=value)
             i = i + 1
     else:
         print("[ERROR] modbus_tcp_server_fun_16()")
+        tx_adu = error_function_not_supported(rx_adu)
+    return tx_adu
+
+def modbus_tcp_server_fun_6(rx_adu=b'') -> bytes:
+    """ Write single holding register uint16 """
+    len_rx = len(rx_adu)
+    if len_rx == 12:  # CONST Len for uint16
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_value) = struct.unpack(">HHHBBHH", rx_adu)
+        write_holding_register(
+            register_address=rx_register_address,
+            register_value=rx_register_value)
+        tx_transaction_id = rx_transaction_id
+        tx_protocol_id = rx_protocol_id
+        tx_message_length = 6
+        tx_modbus_address = rx_modbus_address
+        tx_modbus_function = rx_modbus_function
+        tx_register_address = rx_register_address
+        tx_register_value = rx_register_value
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_value)
+    else:
+        print("[ERROR] LEN modbus_tcp_server_fun_6()")
+        tx_adu = error_function_not_supported(rx_adu)
+    return tx_adu
+
+def modbus_tcp_server_fun_4(rx_adu=b'') -> bytes:
+    """ Read input registers """
+    len_rx = len(rx_adu)
+    if len_rx == 12:  # CONST Len for uint16
+        (rx_transaction_id,
+         rx_protocol_id,
+         rx_message_length,
+         rx_modbus_address,
+         rx_modbus_function,
+         rx_register_address,
+         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+        if rx_register_count <= 127:  # limit size
+            tx_transaction_id = rx_transaction_id
+            tx_protocol_id = rx_protocol_id
+            tx_message_length = (rx_register_count * 2) + 3
+            tx_modbus_address = rx_modbus_address
+            tx_modbus_function = rx_modbus_function
+            tx_byte_count = rx_register_count * 2  # 1byte rx_register_count * 2
+            tx_adu = struct.pack(
+                ">HHHBBB",
+                tx_transaction_id,
+                tx_protocol_id,
+                tx_message_length,
+                tx_modbus_address,
+                tx_modbus_function,
+                tx_byte_count)
+            i_stop = limit(in1=rx_register_count, maximum=127, minimum=0)
+            i = 0
+            while i != i_stop:  # i=rx_register_count-1...0
+                address = rx_register_address + i
+                value = read_input_register(register_address=address)
+                tx_adu = tx_adu + struct.pack(">H", value)
+                i = i + 1
+        else:
+            print("[ERROR] modbus_tcp_server_fun_4()")
+            tx_adu = error_function_not_supported(rx_adu)
+    else:
+        print("[ERROR] LEN modbus_tcp_server_fun_4()")
         tx_adu = error_function_not_supported(rx_adu)
     return tx_adu
 
@@ -152,6 +263,10 @@ def protocol_modbus_tcp_server(rx_adu=b'', modbus_address=1) -> bytes:
             tx_adu = modbus_tcp_server_fun_3(rx_adu)
         elif rx_modbus_function == 16:
             tx_adu = modbus_tcp_server_fun_16(rx_adu)
+        elif rx_modbus_function == 4:
+            tx_adu = modbus_tcp_server_fun_4(rx_adu)
+        elif rx_modbus_function == 6:
+            tx_adu = modbus_tcp_server_fun_6(rx_adu)
         else:
             print("[ERROR] FUN NUMBER")
             tx_adu = error_function_not_supported(rx_adu)
@@ -192,7 +307,7 @@ def task_modbus_tcp_server(ip_address="0.0.0.0", tcp_port=502, modbus_address=1)
                             sock.send(tx_adu)
                     # client disconnected, so remove from socket list
                     except BaseException as er:
-                        print("[INFO] Client offline", addr, "BaseException:", er)
+                        #print("[INFO] Client offline", addr, "BaseException:", er)
                         sock.close()
                         connection_list.remove(sock)
                         continue
@@ -200,7 +315,7 @@ def task_modbus_tcp_server(ip_address="0.0.0.0", tcp_port=502, modbus_address=1)
 
 
 if __name__ == "__main__":
-    # debug_test_init_registers()
+    debug_test_init_registers() # TODO
     task_modbus_tcp_server(ip_address="0.0.0.0", tcp_port=502, modbus_address=1)
 
 # @COPYLEFT ALL WRONGS RESERVED :)
