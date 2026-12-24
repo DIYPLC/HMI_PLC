@@ -94,14 +94,14 @@ def modbus_tcp_client_write_multiple_holding_register_uint16(
                 tx_register_value)
             client_socket.send(tx_adu)
             rx_adu = client_socket.recv(1500)
-        (rx_transaction_id,
-         rx_protocol_id,
-         rx_message_length,
-         rx_modbus_address,
-         rx_modbus_function,
-         rx_register_address,
-         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
-        return
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_register_address,
+             rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+            return
     except BaseException as er_modbus_tcp_client_write_multiple_holding_register_uint16:
         print("[ERROR] modbus_tcp_client_write_multiple_holding_register_uint16()",
               er_modbus_tcp_client_write_multiple_holding_register_uint16)
@@ -188,14 +188,14 @@ def modbus_tcp_client_write_multiple_holding_register_int16(
                 tx_register_value)
             client_socket.send(tx_adu)
             rx_adu = client_socket.recv(1500)
-        (rx_transaction_id,
-         rx_protocol_id,
-         rx_message_length,
-         rx_modbus_address,
-         rx_modbus_function,
-         rx_register_address,
-         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
-        return
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_register_address,
+             rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+            return
     except BaseException as er_modbus_tcp_client_write_multiple_holding_register_int16:
         print("[ERROR] modbus_tcp_client_write_multiple_holding_register_int16()",
               er_modbus_tcp_client_write_multiple_holding_register_int16)
@@ -288,14 +288,14 @@ def modbus_tcp_client_write_multiple_holding_register_uint32(
                 tx_register_value)
             client_socket.send(tx_adu)
             rx_adu = client_socket.recv(1500)
-        (rx_transaction_id,
-         rx_protocol_id,
-         rx_message_length,
-         rx_modbus_address,
-         rx_modbus_function,
-         rx_register_address,
-         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
-        return
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_register_address,
+             rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+            return
     except BaseException as er_modbus_tcp_client_write_multiple_holding_register_uint32:
         print("[ERROR] modbus_tcp_client_write_multiple_holding_register_uint32()",
               er_modbus_tcp_client_write_multiple_holding_register_uint32)
@@ -391,14 +391,14 @@ def modbus_tcp_client_write_multiple_holding_register_int32(
                 tx_register_value)
             client_socket.send(tx_adu)
             rx_adu = client_socket.recv(1500)
-        (rx_transaction_id,
-         rx_protocol_id,
-         rx_message_length,
-         rx_modbus_address,
-         rx_modbus_function,
-         rx_register_address,
-         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
-        return
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_register_address,
+             rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+            return
     except BaseException as er_modbus_tcp_client_write_multiple_holding_register_int32:
         print("[ERROR] modbus_tcp_client_write_multiple_holding_register_int32()",
               er_modbus_tcp_client_write_multiple_holding_register_int32)
@@ -494,14 +494,14 @@ def modbus_tcp_client_write_multiple_holding_register_float32(
                 tx_register_value)
             client_socket.send(tx_adu)
             rx_adu = client_socket.recv(1500)
-        (rx_transaction_id,
-         rx_protocol_id,
-         rx_message_length,
-         rx_modbus_address,
-         rx_modbus_function,
-         rx_register_address,
-         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
-        return
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_register_address,
+             rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+            return
     except BaseException as er_modbus_tcp_client_write_multiple_holding_register_float32:
         print("[ERROR] modbus_tcp_client_write_multiple_holding_register_float32()",
               er_modbus_tcp_client_write_multiple_holding_register_float32)
@@ -579,7 +579,6 @@ def modbus_tcp_client_write_multiple_holding_register_float64(
             tx_register_address = int(register_address) & 0xFFFF  # Limit address
             tx_register_count = 4
             tx_byte_count = 8
-            tx_register_value = float(register_value)
             # float64 to uint64
             (tx_register_value,) = struct.unpack(">Q", struct.pack(">d", float(register_value)))
             # Option change data order.
@@ -598,14 +597,14 @@ def modbus_tcp_client_write_multiple_holding_register_float64(
                 tx_register_value)
             client_socket.send(tx_adu)
             rx_adu = client_socket.recv(1500)
-        (rx_transaction_id,
-         rx_protocol_id,
-         rx_message_length,
-         rx_modbus_address,
-         rx_modbus_function,
-         rx_register_address,
-         rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
-        return
+            (rx_transaction_id,
+             rx_protocol_id,
+             rx_message_length,
+             rx_modbus_address,
+             rx_modbus_function,
+             rx_register_address,
+             rx_register_count) = struct.unpack(">HHHBBHH", rx_adu)
+            return
     except BaseException as er_modbus_tcp_client_write_multiple_holding_register_float64:
         print("[ERROR] modbus_tcp_client_write_multiple_holding_register_float64()",
               er_modbus_tcp_client_write_multiple_holding_register_float64)
