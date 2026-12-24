@@ -26,6 +26,7 @@ def __unit_test():
     write_to_error_file("Unit test for error file")
     return
 
+
 if __name__ == "__main__":
     __unit_test()
     input("press any key for exit...")

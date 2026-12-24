@@ -9,17 +9,18 @@ Ubuntu 20.04.6 LTS + Python 3.8.10
 13-dec-2026
 """
 
-import time
-import gc,importlib,os
+import gc
+import importlib
 import socket
-import threading
+import time
+# import os, sys, threading
 
 
 def python_reset() -> None:
     try:
         importlib.reload(socket)
         gc.collect()
-        time.sleep(10) # Second
+        time.sleep(10)  # Second
     except BaseException as error4:
         print("[ERR] __main__.py main()" + str(error4))
     return
@@ -29,25 +30,25 @@ def main() -> None:
     # --- setup section ---
     while True:
         try:
-            from Write_to_Error_file import write_to_error_file
-            from Task1 import Task1
-            DbTask1 = Task1()
-            DbTask1.setup()
+            from write_to_error_file import write_to_error_file
+            from task1 import Task1
+            db_task1 = Task1()
+            db_task1.setup()
             write_to_error_file("[OK] START __main__.py ")
             break;
         except BaseException as error1:
             print("[ERR] error in setup section, restart delay.")
             write_to_error_file("[ERR] __main__.py setup() " + str(error1))
-            del DbTask1
+            del db_task1
             python_reset()
     # --- loop section ---
     while True:
         try:
-            DbTask1.loop()
+            db_task1.loop()
         except BaseException as error2:
             print("[ERR] delay")
             write_to_error_file("[ERR] __main__.py loop()" + str(error2))
-            del DbTask1
+            del db_task1
             python_reset()
             break;
     return
@@ -62,7 +63,6 @@ if __name__ == "__main__":
             print("[ERR] __main__.py main()" + str(error3))
             python_reset()
     print("[ERR] STOP __main__ " + time.strftime("%d-%b-%Y %H:%M:%S"))
-
 
 # @COPYLEFT ALL WRONGS RESERVED :)
 # Author: VA
