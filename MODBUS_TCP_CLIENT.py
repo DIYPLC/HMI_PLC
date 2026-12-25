@@ -947,20 +947,26 @@ class ModbusTcpClient(object):
         tx_modbus_function = 6  # write_single_register
         tx_register_address = register_address
         tx_register_value = register_value
-        tx_mbap = struct.pack(">HHHB", tx_transaction_id, tx_protocol_id, tx_message_length, tx_modbus_address)
-        tx_pdu = struct.pack(">BHH", tx_modbus_function, tx_register_address, tx_register_value)
-        tx_adu = tx_mbap + tx_pdu
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_value)
         self.client_socket.send(tx_adu)
         rx_adu = self.client_socket.recv(1500)  # 1500 Ethernet MTU size
         error = (len(rx_adu) != 12)  # 12 byte OK
         if not error:
             error = (rx_adu != tx_adu)
             if error:
-                print("[ERROR] write single register")
+                print("[ERROR] write single register 1")
                 print(tx_adu)
                 print(rx_adu)
         else:
-            print("[ERROR] write single register")
+            print("[ERROR] write single register 2")
             print(tx_adu)
             print(rx_adu)
             error = True
@@ -975,9 +981,15 @@ class ModbusTcpClient(object):
         tx_modbus_function = 3  # Read holding registers
         tx_register_address = int(register_address) & 0xFFFF
         tx_register_count = int(register_count) & 0xFF  # 1...127 Maximum
-        tx_mbap = struct.pack(">HHHB", tx_transaction_id, tx_protocol_id, tx_message_length, tx_modbus_address)
-        tx_pdu = struct.pack(">BHH", tx_modbus_function, tx_register_address, tx_register_count)
-        tx_adu = tx_mbap + tx_pdu
+        tx_adu = struct.pack(
+            ">HHHBBHH",
+            tx_transaction_id,
+            tx_protocol_id,
+            tx_message_length,
+            tx_modbus_address,
+            tx_modbus_function,
+            tx_register_address,
+            tx_register_count)
         self.client_socket.send(tx_adu)
         rx_adu = self.client_socket.recv(1500)  # 1500 Ethernet MTU size
         error = (len(rx_adu) != register_count * 2 + 9)  # Check len ADU
